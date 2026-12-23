@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nebula Drift — 4K Download | iOS 27 Liquid Glass</title>
+  <style>
+    /* =========================================
+       iOS 27 Liquid Glass Design Tokens
+       ========================================= */
+    :root {
+      --bg-deep: #05060b;
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-bg-hover: rgba(255, 255, 255, 0.09);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-subtle: rgba(255, 255, 255, 0.11);
+      --text-primary: rgba(255, 255, 255, 0.96);
+      --text-secondary: rgba(235, 235, 245, 0.68);
+      --text-tertiary: rgba(235, 235, 245, 0.45);
+      --accent-blue: #38bdf8;
+      --accent-violet: #a78bfa;
+      --accent-rose: #fb7185;
+      --accent-mint: #34d399;
+      --spring-ease: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --smooth-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      min-height: 100svh;
+    }
+
+    /* =========================================
+       Ambient Drifting Liquid Aurora Background
+       ========================================= */
+    .aurora-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(18, 28, 60, 0.9) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(35, 16, 52, 0.85) 0%, transparent 55%),
+        var(--bg-deep);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.62;
+      will-change: transform;
+      mix-blend-mode: screen;
+    }
+
+    .orb-1 {
+      width: 58vw;
+      height: 58vw;
+      max-width: 620px;
+      max-height: 620px;
+      background: radial-gradient(circle, #38bdf8 0%, #2563eb 55%, transparent 75%);
+      top: -18%;
+      left: -12%;
+      animation: drift-1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 52vw;
+      height: 52vw;
+      max-width: 560px;
+      max-height: 560px;
+      background: radial-gradient(circle, #c084fc 0%, #7c3aed 55%, transparent 75%);
+      bottom: -16%;
+      right: -10%;
+      animation: drift-2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 440px;
+      max-height: 440px;
+      background: radial-gradient(circle, #fb7185 0%, #e11d48 50%, transparent 75%);
+      top: 42%;
+      left: 55%;
+      opacity: 0.42;
+      animation: drift-3 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift-1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(18vw, 14vh) scale(1.18); }
+    }
+    @keyframes drift-2 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-20vw, -12vh) scale(0.92); }
+    }
+    @keyframes drift-3 {
+      0% { transform: translate(-25%, -20%) scale(0.95); }
+      100% { transform: translate(12%, 18%) scale(1.22); }
+    }
+
+    /* =========================================
+       Main Liquid Glass Card Container
+       ========================================= */
+    .card-scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      perspective: 1200px;
+    }
+
+    .liquid-card {
+      position: relative;
+      width: 100%;
+      border-radius: 34px;
+      padding: 18px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(255, 255, 255, 0.045) 45%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      backdrop-filter: blur(42px) saturate(190%);
+      -webkit-backdrop-filter: blur(42px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 32px 80px -20px rgba(0, 0, 0, 0.72),
+        0 12px 30px -12px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 32px rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition:
+        transform 0.45s var(--spring-ease),
+        box-shadow 0.45s var(--smooth-ease),
+        border-color 0.3s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    /* Dynamic Specular Light Sheen following cursor / touch */
+    .specular-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        420px circle at var(--pointer-x, 50%) var(--pointer-y, 20%),
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(167, 243, 208, 0.08) 28%,
+        rgba(167, 139, 250, 0.05) 48%,
+        transparent 70%
+      );
+    }
+
+    .liquid-card.is-interacting .specular-sheen {
+      opacity: 1;
+    }
+
+    /* Prismatic Liquid Border Highlight */
+    .liquid-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: radial-gradient(
+        340px circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+        rgba(255, 255, 255, 0.78),
+        rgba(56, 189, 248, 0.45) 35%,
+        rgba(192, 132, 252, 0.25) 60%,
+        transparent 80%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.65;
+      transition: opacity 0.35s ease;
+    }
+
+    .liquid-card.is-pressing {
+      transform: scale(0.972, 0.962) translateY(2px);
+      transition: transform 0.16s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    /* Liquid Ripple Element */
+    .liquid-ripple {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(56, 189, 248, 0.22) 38%,
+        rgba(192, 132, 252, 0.12) 65%,
+        transparent 75%
+      );
+      animation: ripple-expand 0.85s var(--smooth-ease) forwards;
+    }
+
+    @keyframes ripple-expand {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.95;
+      }
+      55% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(3.4);
+        opacity: 0;
+      }
+    }
+
+    /* Ensure inner content sits above sheen */
+    .card-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* =========================================
+       Top Header Badge Row
+       ========================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 0;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-mint);
+      box-shadow: 0 0 10px var(--accent-mint);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.82); }
+    }
+
+    .rating-badge {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+
+    /* =========================================
+       16:9 Responsive Iframe Trailer Space
+       ========================================= */
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(8, 10, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 32px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .iframe-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    /* Sleek overlay placeholder badge inside iframe frame */
+    .iframe-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      pointer-events: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(10, 12, 20, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* =========================================
+       Movie Metadata & Typography
+       ========================================= */
+    .movie-info {
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .movie-title {
+      font-size: clamp(24px, 6vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .meta-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+    }
+
+    .genre-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    .synopsis {
+      font-size: 14px;
+      line-height: 1.52;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* =========================================
+       Liquid Glass Download Button (<a> href)
+       ========================================= */
+    .download-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #ffffff;
+      background: linear-gradient(
+        135deg,
+        rgba(56, 189, 248, 0.32) 0%,
+        rgba(139, 92, 246, 0.34) 50%,
+        rgba(244, 114, 182, 0.28) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 14px 36px -8px rgba(56, 189, 248, 0.35),
+        0 4px 14px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      cursor: pointer;
+      transition:
+        transform 0.32s var(--spring-ease),
+        box-shadow 0.32s var(--smooth-ease),
+        border-color 0.25s ease;
+      margin-top: 2px;
+    }
+
+    /* Animated Liquid Shimmer Sweep */
+    .download-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.38) 45%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      animation: shimmer-glide 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer-glide {
+      0%, 60% { left: -120%; }
+      100% { left: 165%; }
+    }
+
+    /* Dynamic Progress Fill on Click */
+    .download-progress {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.35), rgba(56, 189, 248, 0.42));
+      transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .download-btn.is-downloading .download-progress {
+      width: 100%;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow:
+        0 18px 44px -8px rgba(56, 189, 248, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .download-btn:active {
+      transform: scale(0.955, 0.935);
+      transition: transform 0.12s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    .btn-left, .btn-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .btn-text-group {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .btn-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-subtitle {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+    }
+
+    .quality-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+    }
+
+    /* Footer Note */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 2px;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    @media (max-width: 420px) {
+      .liquid-card {
+        border-radius: 28px;
+        padding: 14px;
+      }
+      .download-btn {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Liquid Aurora Orbs -->
+  <div class="aurora-stage" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Main Card Scene -->
+  <main class="card-scene">
+    <article class="liquid-card" id="liquidCard">
+      <!-- Dynamic Specular Light Sheen -->
+      <div class="specular-sheen" aria-hidden="true"></div>
+
+      <div class="card-content">
+        <!-- Top Status & Rating Row -->
+        <header class="top-bar">
+          <div class="glass-pill">
+            <span class="live-dot"></span>
+            <span>Watch Online</span>
+          </div>
+          <div class="glass-pill rating-badge">
+            <span></span>
+          </div>
+        </header>
+
+        <!-- Embedded 16:9 Responsive Iframe Space -->
+        <section class="iframe-wrapper" aria-label="Movie Trailer Preview">
+          <span class="iframe-label">480p</span>
+          <!--
+            ================================================================
+            REPLACE THE `src` URL BELOW WITH YOUR YOUTUBE / VIDEO EMBED URL
+            Example: https://www.youtube.com/embed/YOUR_VIDEO_ID
+            ================================================================
+          -->
+          <iframe
+            src="https://vidara.to/e/1inHw0wJTH6ie"
+            title="Movie Trailer Preview"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </section>
+
+        <!-- Movie Details -->
+        <section class="movie-info">
+          <h1 class="movie-title">Nanna Kutty</h1>
+          <div class="meta-row">
+            <span>2026</span>
+            <span class="meta-dot"></span>
+            <span>2h 12m</span>
+            <span class="meta-dot"></span>
+            <span></span>
+          </div>
+          <div class="genre-tags">
+            <span class="tag">§</span>          
+            <span class="tag">Telugu</span>
+            <span class="tag">Enhanced</span>
+            <span class="tag">§</span>
+          </div>
+          <p class="synopsis">
+            When a deep-space cartographer discovers a folded ocean suspended between twin stars, her crew must navigate shifting gravity tides before the rift collapses.
+          </p>
+        </section>
+
+        <!--
+          ================================================================
+          REPLACE `href="YOUR_DOWNLOAD_LINK_HERE"` WITH YOUR MOVIE FILE URL
+          ================================================================
+        -->
+        <a
+          href="https://vidara.to/v/1inHw0wJTH6ie"
+          download
+          class="download-btn"
+          id="downloadBtn"
+          aria-label="Download Nebula Drift in 4K">
+          <span class="download-progress" aria-hidden="true"></span>
+          <span class="btn-left">
+            <span class="icon-circle" aria-hidden="true">
+              <svg id="downloadIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 21h14"></path>
+              </svg>
+            </span>
+            <span class="btn-text-group">
+              <span class="btn-title" id="btnTitle">Download Movie</span>
+              <span class="btn-subtitle" id="btnSubtitle">Tap to start secure download</span>
+            </span>
+          </span>
+          <span class="btn-right">
+            <span class="quality-pill">480p • 500MB</span>
+          </span>
+        </a>
+
+        <!-- Footer Info -->
+        <footer class="card-footer">
+          <span>MP4 • HD</span>
+          <span>Spatial Audio</span>
+        </footer>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      const card = document.getElementById('liquidCard');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const btnTitle = document.getElementById('btnTitle');
+      const btnSubtitle = document.getElementById('btnSubtitle');
+
+      let isPressing = false;
+      let tiltFrame = null;
+
+      // Update specular sheen coordinates & subtle 3D liquid tilt
+      function updatePointerEffects(clientX, clientY) {
+        const rect = card.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        card.style.setProperty('--pointer-x', `${x}px`);
+        card.style.setProperty('--pointer-y', `${y}px`);
+
+        // Normalized -1 to 1 for subtle spring tilt
+        const normX = (x / rect.width - 0.5) * 2;
+        const normY = (y / rect.height - 0.5) * 2;
+
+        if (!isPressing) {
+          if (tiltFrame) cancelAnimationFrame(tiltFrame);
+          tiltFrame = requestAnimationFrame(() => {
+            const rotateY = normX * 4.5;
+            const rotateX = -normY * 4.5;
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+          });
+        }
+      }
+
+      // Create expanding fluid liquid ripple at pointer/touch point
+      function spawnRipple(clientX, clientY) {
+        const rect = card.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const size = Math.max(rect.width, rect.height) * 0.48;
+
+        const ripple = document.createElement('span');
+        ripple.className = 'liquid-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+
+        card.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      }
+
+      // Pointer / Mouse / Touch tracking on card
+      card.addEventListener('pointerenter', () => {
+        card.classList.add('is-interacting');
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        card.classList.add('is-interacting');
+        updatePointerEffects(e.clientX, e.clientY);
+      });
+
+      card.addEventListener('pointerdown', (e) => {
+        isPressing = true;
+        card.classList.add('is-interacting', 'is-pressing');
+        updatePointerEffects(e.clientX, e.clientY);
+        spawnRipple(e.clientX, e.clientY);
+      });
+
+      function releaseCard() {
+        isPressing = false;
+        card.classList.remove('is-pressing');
+      }
+
+      card.addEventListener('pointerup', releaseCard);
+      card.addEventListener('pointercancel', releaseCard);
+
+      card.addEventListener('pointerleave', () => {
+        isPressing = false;
+        card.classList.remove('is-interacting', 'is-pressing');
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+
+      // Download button feedback animation (preserves real href download behavior)
+      downloadBtn.addEventListener('click', (e) => {
+        const href = downloadBtn.getAttribute('href');
+        // Prevent navigating away to a broken placeholder during preview
+        if (!href || href === 'YOUR_DOWNLOAD_LINK_HERE') {
+          e.preventDefault();
+        }
+
+        if (downloadBtn.classList.contains('is-downloading')) return;
+
+        downloadBtn.classList.add('is-downloading');
+        btnTitle.textContent = 'Preparing Next Page..';
+        btnSubtitle.textContent = 'Starting 4K HDR stream';
+
+        setTimeout(() => {
+          btnTitle.textContent = 'page opening';
+          btnSubtitle.textContent = 'Check your downloads folder';
+        }, 1600);
+
+        setTimeout(() => {
+          downloadBtn.classList.remove('is-downloading');
+          btnTitle.textContent = 'Download Movie';
+          btnSubtitle.textContent = 'Tap to start secure download';
+        }, 4200);
+      });
+    })();
+  </script>
+</body>
+</html>
